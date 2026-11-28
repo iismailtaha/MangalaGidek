@@ -1,0 +1,910 @@
+:root {
+  /* Alacakaranlık Renk Paleti */
+  --sky-deep: #091533;
+  --sky-mid: #163b7a;
+  --horizon-pink: #c2649a;
+  --sea-blue: #234785;
+  --slate-dark: #10172b;
+
+  /* Cam ve Vurgu Renkleri */
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --pit-bg: rgba(8, 17, 42, 0.48);
+  --amber: #ffb84d;
+  --amber-glow: rgba(255, 174, 58, 0.45);
+  --turquoise: #1ce8ff;
+  --turquoise-glow: rgba(28, 232, 255, 0.48);
+  --text-main: #f4f7ff;
+  --text-muted: rgba(235, 241, 255, 0.72);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--text-main);
+  min-height: 100dvh;
+  background: linear-gradient(160deg, var(--sky-deep) 0%, var(--sky-mid) 38%, #523b7c 68%, var(--slate-dark) 100%);
+  overflow-x: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Arka Plan Işık Katmanları */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.horizon-glow {
+  position: absolute;
+  top: 12%;
+  left: -15%;
+  width: 130%;
+  height: 46%;
+  background: radial-gradient(ellipse at 35% 50%, rgba(208, 102, 160, 0.42), rgba(114, 78, 168, 0.22) 45%, transparent 72%);
+  filter: blur(42px);
+}
+
+.pool-glow {
+  position: absolute;
+  bottom: -14%;
+  right: 8%;
+  width: 340px;
+  height: 220px;
+  background: radial-gradient(circle, rgba(28, 232, 255, 0.22), transparent 70%);
+  filter: blur(45px);
+}
+
+/* Ana İskelet */
+.app-shell {
+  width: min(1040px, 95vw);
+  padding: 18px 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Üst Bar */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-gem {
+  width: 22px;
+  height: 22px;
+  clip-path: polygon(30% 0%, 70% 0%, 100% 35%, 100% 65%, 70% 100%, 30% 100%, 0% 65%, 0% 35%);
+  background: linear-gradient(135deg, #e5c4ff, #8a4ec7 48%, #321652);
+  box-shadow: 0 0 14px rgba(173, 108, 255, 0.65);
+}
+
+.brand h1 {
+  font-size: 1.35rem;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gem-switcher {
+  display: flex;
+  background: rgba(8, 18, 44, 0.5);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.chip {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chip.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-main);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+
+.icon-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--amber);
+}
+
+/* Durum Çubuğu */
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 10px 16px;
+  backdrop-filter: blur(14px);
+}
+
+.turn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--amber);
+  white-space: nowrap;
+}
+
+.pulse-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
+  animation: pulse 1.6s infinite;
+}
+
+.event-toast {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  text-align: right;
+  transition: color 0.25s ease;
+}
+
+.event-toast.special {
+  color: var(--turquoise);
+  font-weight: 600;
+  text-shadow: 0 0 12px var(--turquoise-glow);
+}
+
+/* Oyun Tahtası Kapsayıcı */
+.board-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.side-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Yatay Tahta (Bilgisayar) */
+.board {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.25fr repeat(6, 1fr) 1.25fr;
+  grid-template-rows: 150px 150px;
+  grid-template-areas:
+    "s13 p12 p11 p10 p9 p8 p7 s6"
+    "s13 p0  p1  p2  p3 p4 p5 s6";
+  gap: 14px;
+  padding: 22px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+  border: 1.5px solid var(--glass-border);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 24px 60px rgba(4, 10, 28, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* Kuyular ve Hazineler */
+.pit,
+.store {
+  position: relative;
+  border-radius: 22px;
+  background: var(--pit-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 10px 22px rgba(3, 8, 22, 0.72),
+    inset 0 -2px 8px rgba(255, 255, 255, 0.06);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease;
+}
+
+.pit {
+  cursor: not-allowed;
+  opacity: 0.84;
+  padding: 0;
+  color: inherit;
+}
+
+.pit.playable {
+  cursor: pointer;
+  opacity: 1;
+  border-color: rgba(255, 184, 77, 0.55);
+  box-shadow:
+    inset 0 10px 22px rgba(3, 8, 22, 0.65),
+    0 0 16px rgba(255, 184, 77, 0.22);
+}
+
+.pit.playable:hover {
+  transform: translateY(-3px);
+  border-color: var(--amber);
+  box-shadow:
+    inset 0 8px 18px rgba(3, 8, 22, 0.55),
+    0 0 24px var(--amber-glow);
+}
+
+.pit.playable:active {
+  transform: scale(0.97);
+}
+
+.pit.active-step,
+.store.active-step {
+  border-color: var(--amber);
+  box-shadow:
+    inset 0 0 20px rgba(255, 184, 77, 0.32),
+    0 0 22px var(--amber-glow);
+}
+
+.pit.special-flash,
+.store.special-flash {
+  border-color: var(--turquoise);
+  box-shadow:
+    inset 0 0 26px rgba(28, 232, 255, 0.35),
+    0 0 28px var(--turquoise-glow);
+}
+
+.store {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 10px;
+  border-radius: 26px;
+}
+
+.store-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.pit-count {
+  position: absolute;
+  bottom: 7px;
+  right: 8px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(10, 20, 48, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.store .pit-count {
+  position: static;
+  min-width: 34px;
+  height: 28px;
+  font-size: 0.92rem;
+  border-color: rgba(255, 184, 77, 0.45);
+  color: var(--amber);
+}
+
+/* Taş Yerleşim Alanları */
+.pit .stones-area {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.store .stones-area {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 4px;
+  pointer-events: none;
+}
+
+/* ==========================================
+   DEĞERLİ TAŞ TASARIMI (MUSGRAVİT & YAKUT)
+   ========================================== */
+.gem {
+  --gem-size: 22px;
+  width: var(--gem-size);
+  height: var(--gem-size);
+  position: relative;
+  clip-path: polygon(28% 2%, 72% 2%, 98% 28%, 98% 72%, 72% 98%, 28% 98%, 2% 72%, 2% 28%);
+  transition: transform 0.22s ease;
+  animation: gemPop 0.24s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+
+.pit .gem {
+  position: absolute;
+}
+
+.store .gem {
+  --gem-size: 18px;
+}
+
+/* Kesim yüzeyleri (Facet parlaklıkları) */
+.gem::before {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  clip-path: polygon(25% 0%, 75% 0%, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0% 75%, 0% 25%);
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05) 55%, rgba(0, 0, 0, 0.28));
+}
+
+.gem::after {
+  content: "";
+  position: absolute;
+  top: 14%;
+  left: 20%;
+  width: 34%;
+  height: 22%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.82);
+  filter: blur(0.6px);
+  transform: rotate(-28deg);
+}
+
+/* Musgravit: Dumanlı mor-eflatun, koyu ametist-gri yansımalı nadir taş */
+.gem.gem-musgravite {
+  background:
+    conic-gradient(from 35deg at 50% 50%, #371c54, #7c4ca8, #c79ef0, #553278, #281440, #8f63b8, #371c54);
+  filter: drop-shadow(0 3px 5px rgba(13, 5, 28, 0.85)) drop-shadow(0 0 6px rgba(173, 122, 232, 0.45));
+}
+
+/* Yakut (Ruby): Derin kızıl-bordo, parlak pembe-kırmızı kırılımlı taş */
+.gem.gem-ruby {
+  background:
+    conic-gradient(from 25deg at 50% 50%, #5e081f, #c91243, #ff6692, #8c0c2d, #420414, #e32457, #5e081f);
+  filter: drop-shadow(0 3px 5px rgba(32, 3, 12, 0.85)) drop-shadow(0 0 6px rgba(255, 58, 114, 0.48));
+}
+
+/* Modallar */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(6, 12, 28, 0.72);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-card {
+  width: min(480px, 100%);
+  background: linear-gradient(155deg, rgba(24, 46, 98, 0.94), rgba(18, 25, 54, 0.96));
+  border: 1.5px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.rules-list {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.rules-list strong {
+  color: var(--amber);
+}
+
+.win-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.win-crown {
+  font-size: 2.6rem;
+}
+
+.win-score {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--turquoise);
+}
+
+.primary-btn {
+  margin-top: 8px;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 28px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #12172b;
+  background: linear-gradient(135deg, #ffd17a, var(--amber));
+  box-shadow: 0 8px 24px var(--amber-glow);
+  cursor: pointer;
+}
+
+/* Animasyonlar */
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.28); opacity: 0.65; }
+}
+
+@keyframes gemPop {
+  0% { transform: translate(-50%, -50%) scale(0.45); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+.store .gem {
+  animation: storeGemPop 0.24s ease;
+}
+
+@keyframes storeGemPop {
+  0% { transform: scale(0.45); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ==========================================
+   MOBİL UYUM (OTOMATİK DİKEY TAHTA)
+   ========================================== */
+@media (max-width: 780px) {
+  body {
+    align-items: flex-start;
+  }
+
+  .app-shell {
+    width: 96vw;
+    padding: 10px 0 14px;
+    gap: 8px;
+  }
+
+  .brand h1 {
+    font-size: 1.05rem;
+  }
+
+  .chip {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 0.9rem;
+  }
+
+  .status-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 8px 12px;
+  }
+
+  .event-toast {
+    text-align: left;
+    font-size: 0.8rem;
+  }
+
+  .side-label {
+    display: none;
+  }
+
+  /* Saat yönünün tersine akışı ve karşılıklı kuyuları birebir koruyan dikey yerleşim */
+  .board {
+    height: calc(100dvh - 148px);
+    min-height: 490px;
+    max-height: 700px;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1.15fr repeat(6, 1fr) 1.15fr;
+    grid-template-areas:
+      "s13 s13"
+      "p0  p12"
+      "p1  p11"
+      "p2  p10"
+      "p3  p9"
+      "p4  p8"
+      "p5  p7"
+      "s6  s6";
+    gap: 9px;
+    padding: 12px;
+    border-radius: 22px;
+  }
+
+  .pit,
+  .store {
+    border-radius: 16px;
+  }
+
+  .store {
+    flex-direction: row;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .gem {
+    --gem-size: 16px;
+  }
+
+  .store .gem {
+    --gem-size: 14px;
+  }
+
+  .pit-count {
+    min-width: 21px;
+    height: 21px;
+    font-size: 0.72rem;
+    bottom: 5px;
+    right: 6px;
+  }
+}
+
+/* ==========================================
+   ONLINE LOBİ, ODA ŞERİDİ VE TAHTA ÇEVİRME
+   ========================================== */
+.lobby-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+
+.lobby-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.lobby-head h2 {
+  letter-spacing: 0.14em;
+  font-size: 1.3rem;
+}
+
+.lobby-head p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.full-btn {
+  width: 100%;
+  margin-top: 2px;
+}
+
+.lobby-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.lobby-divider::before,
+.lobby-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.join-row {
+  display: flex;
+  gap: 8px;
+}
+
+.join-row input {
+  flex: 1;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--glass-border);
+  background: rgba(6, 13, 32, 0.65);
+  color: #fff;
+  font-size: 1rem;
+  text-align: center;
+  letter-spacing: 0.16em;
+  outline: none;
+}
+
+.join-row input:focus {
+  border-color: var(--turquoise);
+  box-shadow: 0 0 14px var(--turquoise-glow);
+}
+
+.secondary-btn {
+  border: 1.5px solid var(--turquoise);
+  background: rgba(28, 232, 255, 0.16);
+  color: #fff;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.secondary-btn:hover {
+  background: rgba(28, 232, 255, 0.3);
+}
+
+.ghost-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: var(--text-muted);
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.ghost-btn:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.lobby-error {
+  min-height: 18px;
+  font-size: 0.82rem;
+  color: #ff7b9c;
+}
+
+/* Oda Bilgi Şeridi */
+.room-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: rgba(12, 26, 62, 0.65);
+  border: 1px solid rgba(28, 232, 255, 0.35);
+  border-radius: 14px;
+  padding: 8px 14px;
+}
+
+.room-banner.hidden {
+  display: none;
+}
+
+.room-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.room-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.room-info strong {
+  font-size: 1.1rem;
+  letter-spacing: 0.18em;
+  color: var(--turquoise);
+}
+
+.role-tag {
+  font-size: 0.74rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 184, 77, 0.16);
+  border: 1px solid rgba(255, 184, 77, 0.45);
+  color: var(--amber);
+}
+
+.room-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.mini-btn {
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.mini-btn:hover {
+  border-color: var(--turquoise);
+}
+
+.mini-btn.danger:hover {
+  border-color: #ff6b8b;
+  color: #ff9bb1;
+}
+
+.turn-badge.waiting {
+  color: var(--text-muted);
+}
+
+.turn-badge.waiting .pulse-dot {
+  background: var(--text-muted);
+  box-shadow: none;
+  animation: none;
+}
+
+/* 2. Oyuncu İçin Tahtayı Kendi Perspektifine Çevirme (PC) */
+.board.flipped {
+  grid-template-areas:
+    "s6 p5  p4  p3  p2  p1  p0  s13"
+    "s6 p7  p8  p9  p10 p11 p12 s13";
+}
+
+/* 2. Oyuncu İçin Tahtayı Kendi Perspektifine Çevirme (Mobil) */
+@media (max-width: 780px) {
+  .board.flipped {
+    grid-template-areas:
+      "s6  s6"
+      "p7  p5"
+      "p8  p4"
+      "p9  p3"
+      "p10 p2"
+      "p11 p1"
+      "p12 p0"
+      "s13 s13";
+  }
+}
+
+/* ==========================================
+   UÇAN TAŞ, HAZİNEYE ÇEKİM VE IŞIK HALKASI
+   ========================================== */
+.pit,
+.store {
+  overflow: hidden;
+}
+
+/* Sabit duran taşların her adımda tekrar zıplamasını engelle */
+.gem,
+.store .gem {
+  animation: none;
+}
+
+.pit .gem.newly-added {
+  animation: gemSettle 0.26s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.store .gem.newly-added {
+  animation: storeGemSettle 0.26s ease-out;
+}
+
+@keyframes gemSettle {
+  0% { transform: translate(-50%, -50%) scale(1.38); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes storeGemSettle {
+  0% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+/* Kuyudan kuyuya havadan uçan taş */
+.flying-gem {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  pointer-events: none;
+  will-change: transform, opacity;
+  --gem-size: 24px;
+  box-shadow: 0 0 14px rgba(255, 200, 110, 0.45);
+}
+
+/* Hazineye çekilen taşlar (Turkuaz parıltılı) */
+.flying-gem.capture-gem {
+  --gem-size: 22px;
+  filter:
+    drop-shadow(0 0 10px rgba(28, 232, 255, 0.9))
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+}
+
+/* Taş düştüğünde yayılan kristal ışık halkası */
+.crystal-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 198, 105, 0.85);
+  box-shadow: 0 0 14px rgba(255, 184, 77, 0.5);
+  transform: translate(-50%, -50%) scale(0.25);
+  pointer-events: none;
+  z-index: 3;
+  animation: rippleExpand 0.5s ease-out forwards;
+}
+
+.crystal-ripple.special {
+  width: 60px;
+  height: 60px;
+  border-width: 2.5px;
+  border-color: var(--turquoise);
+  box-shadow: 0 0 20px var(--turquoise-glow);
+  animation-duration: 0.65s;
+}
+
+@keyframes rippleExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.15);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 780px) {
+  .flying-gem {
+    --gem-size: 18px;
+  }
+}

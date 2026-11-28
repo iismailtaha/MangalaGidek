@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mangala • Online</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+  <meta name="theme-color" content="#091533" />
+
+  <!-- WhatsApp link önizlemesi (isteğe bağlı) -->
+  <meta property="og:title" content="Mangala Online" />
+  <meta property="og:description" content="Oda kur, kodu at, karşılıklı Mangala oyna." />
+  <meta property="og:image" content="https://KULLANICIADIN.github.io/REPOADIN/preview.png" />
+  
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-gem-theme="musgravite">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="horizon-glow"></div>
+    <div class="pool-glow"></div>
+  </div>
+
+  <!-- Lobi Ekranı (Oda Kur / Katıl) -->
+  <div id="lobbyOverlay" class="modal">
+    <div class="modal-card lobby-card">
+      <div class="lobby-head">
+        <span class="brand-gem"></span>
+        <h2>MANGALA ONLINE</h2>
+        <p>Oda kurup arkadaşına kod veya link at, karşılıklı oyna.</p>
+      </div>
+
+      <button id="createRoomBtn" class="primary-btn full-btn">Yeni Oda Kur</button>
+
+      <div class="lobby-divider"><span>veya odaya katıl</span></div>
+
+      <div class="join-row">
+        <input
+          id="roomCodeInput"
+          type="text"
+          inputmode="numeric"
+          maxlength="4"
+          placeholder="4 haneli kod (örn: 4821)"
+          autocomplete="off"
+        />
+        <button id="joinRoomBtn" class="secondary-btn">Katıl</button>
+      </div>
+
+      <p id="lobbyError" class="lobby-error"></p>
+
+      <button id="offlineModeBtn" class="ghost-btn">Aynı Cihazda Offline Oyna</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Üst Menü -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-gem"></span>
+        <h1>MANGALA</h1>
+      </div>
+
+      <div class="controls">
+        <div class="gem-switcher" role="group" aria-label="Taş teması">
+          <button class="chip active" data-theme="musgravite">Musgravit</button>
+          <button class="chip" data-theme="ruby">Yakut</button>
+          <button class="chip" data-theme="mixed">Karışık</button>
+        </div>
+
+        <button id="soundBtn" class="icon-btn" title="Sesi Aç/Kapat" aria-label="Ses">🔊</button>
+        <button id="rulesBtn" class="icon-btn" title="Kurallar" aria-label="Kurallar">?</button>
+        <button id="resetBtn" class="icon-btn" title="Yeniden Başlat" aria-label="Yeniden Başlat">↻</button>
+      </div>
+    </header>
+
+    <!-- Online Oda Şeridi -->
+    <section id="roomBanner" class="room-banner hidden">
+      <div class="room-info">
+        <span class="room-tag">ODA KODU</span>
+        <strong id="roomCodeDisplay">----</strong>
+        <span id="roleTag" class="role-tag">1. Oyuncu</span>
+      </div>
+      <div class="room-actions">
+        <button id="copyLinkBtn" class="mini-btn">Davet Linki Kopyala</button>
+        <button id="leaveRoomBtn" class="mini-btn danger">Çık</button>
+      </div>
+    </section>
+
+    <!-- Sıra ve Bildirim Çubuğu -->
+    <section class="status-bar">
+      <div id="turnBadge" class="turn-badge">
+        <span class="pulse-dot"></span>
+        <span id="turnText">Hazırlanıyor...</span>
+      </div>
+      <div id="eventToast" class="event-toast">Taş dağıtmak için parlayan kuyularından birine dokun.</div>
+    </section>
+
+    <!-- Oyun Tahtası -->
+    <main class="board-wrapper">
+      <div id="topSideLabel" class="side-label">2. OYUNCU</div>
+
+      <div id="board" class="board" aria-label="Mangala Tahtası">
+        <!-- 2. Oyuncu Hazinesi (İndeks 13) -->
+        <div class="store store-p2" data-index="13" style="grid-area: s13;">
+          <span id="storeTitleP2" class="store-title">2. Hazine</span>
+          <div class="stones-area"></div>
+          <span class="pit-count">0</span>
+        </div>
+
+        <!-- 2. Oyuncu Kuyuları (İndeks 12 -> 7) -->
+        <button class="pit pit-p2" data-index="12" style="grid-area: p12;" aria-label="2. Oyuncu Kuyu 6">
+          <div class="stones-area"></div>
+          <span class="pit-count">4</span>
+        </button>
+        <button class="pit pit-p2" data-index="11" style="grid-area: p11;" aria-label="2. Oyuncu Kuyu 5">
+          <div class="stones-area"></div>
+          <span class="pit-count">4</span>
+        </button>
+        <button class="pit pit-p2" data-index="10" style="grid-area: p10;" aria-label="2. Oyuncu Kuyu 4">
+          <div class="stones-area"></div>
+          <span class="pit-count">4</span>
+        </button>
+        <button class="pit pit-p2" data-index="9" style="grid-area: p9;" aria-label="2. Oyuncu Kuyu 3">
+          <div class="stones-area"></div>
+          <span class="pit-count">4</span>
+        </button>
+        <button class="pit pit-p2" data-index="8" style="grid-area: p8;" aria-label="2. Oyuncu Kuyu 2">
+          <div class="stones-area"></div>
+          <span class="pit-count">4</span>
+        </button>
+        <button class="pit pit-p2" data-index="7" style="grid-area: p7;" aria-label="2. Oyuncu Kuyu 1">
+          <div class="stones-area"></div>
+          <span class="pit-count">4</span>
+        </button>
+
+        <!-- 1. Oyuncu Kuyuları (İndeks 0 -> 5) -->
+        <button class="pit pit-p1" data-index="0" style="grid-area: p0;" aria-label="1. Oyuncu Kuyu 1">
+          <div class="stones-area"></div>
+          <span class="pit-count">4</span>
+        </button>
+        <button class="pit pit-p1" data-index="1" style="grid-area: p1;" aria-label="1. Oyuncu Kuyu 2">
+          <div class="stones-area"></div>
+          <span class="pit-count">4</span>
+        </button>
+        <button class="pit pit-p1" data-index="2" style="grid-area: p2;" aria-label="1. Oyuncu Kuyu 3">
+          <div class="stones-area"></div>
+          <span class="pit-count">4</span>
+        </button>
+        <button class="pit pit-p1" data-index="3" style="grid-area: p3;" aria-label="1. Oyuncu Kuyu 4">
+          <div class="stones-area"></div>
+          <span class="pit-count">4</span>
+        </button>
+        <button class="pit pit-p1" data-index="4" style="grid-area: p4;" aria-label="1. Oyuncu Kuyu 5">
+          <div class="stones-area"></div>
+          <span class="pit-count">4</span>
+        </button>
+        <button class="pit pit-p1" data-index="5" style="grid-area: p5;" aria-label="1. Oyuncu Kuyu 6">
+          <div class="stones-area"></div>
+          <span class="pit-count">4</span>
+        </button>
+
+        <!-- 1. Oyuncu Hazinesi (İndeks 6) -->
+        <div class="store store-p1" data-index="6" style="grid-area: s6;">
+          <span id="storeTitleP1" class="store-title">1. Hazine</span>
+          <div class="stones-area"></div>
+          <span class="pit-count">0</span>
+        </div>
+      </div>
+
+      <div id="bottomSideLabel" class="side-label">1. OYUNCU</div>
+    </main>
+  </div>
+
+  <!-- Kurallar Penceresi -->
+  <div id="rulesModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Türk Mangala Kuralları</h2>
+        <button id="closeRulesBtn" class="icon-btn">✕</button>
+      </div>
+      <ol class="rules-list">
+        <li><strong>Dağıtım:</strong> Kuyundan aldığın taşlardan <strong>1 tanesini kendi kuyuna bırakıp</strong> kalanları saat yönünün tersine tek tek dağıtırsın. Kuyuda tek taş varsa onu bir sonraki kuyuya taşırsın.</li>
+        <li><strong>Hazine Kuralı:</strong> Elindeki son taş kendi hazinene düşerse <strong>hamle sırası tekrar sende kalır</strong>.</li>
+        <li><strong>Çift Yapma:</strong> Son taş rakibin kuyusuna düşüp oradaki taş sayısını <strong>çift</strong> (2, 4, 6...) yaparsa o kuyudaki tüm taşları kazanırsın.</li>
+        <li><strong>Boş Kuyu:</strong> Son taş kendi tarafındaki <strong>boş bir kuyuya</strong> düşerse ve tam karşısındaki rakip kuyusunda taş varsa, hem kendi taşını hem karşısındaki taşları hazinene alırsın.</li>
+        <li><strong>Oyun Sonu:</strong> Kendi tarafındaki taşları ilk bitiren oyuncu, rakibin kuyularında kalan tüm taşları da hazinesine katar. En çok taşı toplayan kazanır.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Oyun Sonu Penceresi -->
+  <div id="winModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card win-card">
+      <div class="win-crown">💎</div>
+      <h2 id="winTitle">1. Oyuncu Kazandı!</h2>
+      <p id="winScore" class="win-score">28 — 20</p>
+      <button id="playAgainBtn" class="primary-btn">Tekrar Oyna</button>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (CDN - Kurulum Gerektirmez) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
